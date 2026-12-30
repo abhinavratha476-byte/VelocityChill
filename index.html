@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Velocity Chill</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Bebas+Neue&family=JetBrains+Mono:wght@600&family=Montserrat:ital,wght@0,700;1,800&family=Outfit:wght@500;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <!-- KuroByte Studios Startup Splash Screen -->
+  <div id="startup-splash" class="startup-splash">
+    <img src="/kurobyte-splash.webp" alt="KuroByte Studios" />
+  </div>
+
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Persistent Mini YouTube Music Deck (stays mounted across Landing, Menu & Drive) -->
+  <div id="yt-dock" class="yt-dock hidden">
+    <div class="yt-dock-bar">
+      <span class="yt-dock-tag">LIVE AUDIO</span>
+      <button id="yt-stealth-btn" class="yt-stealth-btn" type="button" title="Toggle mini video visibility">AUDIO ONLY</button>
+    </div>
+    <div id="yt-embed-slot" class="yt-embed-slot"></div>
+  </div>
+
+  <!-- ==================== 1. STARTING LANDING PAGE ==================== -->
+  <div id="landing-screen" class="landing-screen">
+    <header class="landing-top">
+      <div class="studio-badge">
+        <span class="studio-dot"></span>
+        By <strong>KuroByte Studios</strong>
+      </div>
+      <div class="landing-top-actions">
+        <button id="landing-about-btn" class="icon-circle-btn" type="button" title="About Game &amp; Company" aria-label="About Game and Company">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="9.5" />
+            <line x1="12" y1="11" x2="12" y2="16.5" />
+            <circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none" />
+          </svg>
+        </button>
+        <button id="landing-settings-btn" class="icon-circle-btn" type="button" title="Settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3.2" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="landing-main">
+      <div class="landing-title-block">
+        <div class="landing-eyebrow">FREE DRIVE &bull; SCENIC CRUISER &bull; v1.0.2</div>
+        <h1 class="landing-logo">
+          <span>VELOCITY</span>
+          <span class="accent-word">CHILL</span>
+        </h1>
+        <p class="landing-sub">10 Biomes &bull; 20 Real Cars &bull; Synced Lyrics &amp; OpenTune Audio</p>
+      </div>
+
+      <div class="landing-actions-cluster">
+        <button id="landing-play-btn" class="landing-play-btn" type="button">
+          <span class="play-tri">&#9654;</span>
+          <span>PLAY</span>
+        </button>
+        <div class="landing-sub-btns">
+          <button id="landing-garage-btn" class="landing-sec-btn" type="button">
+            <span>GARAGE</span>
+            <small>3D Car Showcase</small>
+          </button>
+          <button id="landing-music-btn" class="landing-sec-btn" type="button">
+            <span>MUSIC PLAYER</span>
+            <small>OpenTune &amp; Lyrics</small>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="landing-footer">
+      <button id="landing-exit-btn" class="exit-game-btn" type="button">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" y1="12" x2="9" y2="12" />
+        </svg>
+        <span>Exit Game</span>
+      </button>
+      <div class="landing-slide-hint">Live 3D Scenic Slideshow</div>
+    </footer>
+  </div>
+
+  <!-- ==================== 2. 4-TAB SETUP FLOW & SHOWROOM ==================== -->
+  <div id="menu-overlay" class="menu-overlay hidden">
+    <div class="menu-shell">
+      <header class="menu-header">
+        <div class="brand-lockup">
+          <div class="fh-accent-slash"></div>
+          <div>
+            <div class="eyebrow">KUROBYTE STUDIOS &bull; SETUP</div>
+            <h1>VELOCITY CHILL</h1>
+          </div>
+        </div>
+        <div class="header-tools">
+          <button id="menu-home-btn" class="fh-pill-btn asphalt-back-btn" type="button">&#9664; HOME</button>
+          <button id="menu-fg-btn" class="fh-pill-btn fg-on" type="button">FRAME GEN: AUTO</button>
+          <button id="menu-quality-btn" class="fh-pill-btn" type="button">PRESET: BALANCED</button>
+          <button id="menu-settings-btn" class="fh-pill-btn" type="button">SETTINGS</button>
+          <button id="menu-resume-btn" class="fh-pill-btn accent hidden" type="button">RESUME DRIVE (M)</button>
+        </div>
+      </header>
+
+      <nav class="step-tabs" aria-label="Setup Steps">
+        <button class="step-tab active" data-step="0" type="button"><span>01</span> CHOOSE MUSIC</button>
+        <button class="step-tab" data-step="1" type="button"><span>02</span> CHOOSE MAP</button>
+        <button class="step-tab" data-step="2" type="button"><span>03</span> CHOOSE CAR</button>
+        <button class="step-tab" data-step="3" type="button"><span>04</span> GRAPHICS</button>
+      </nav>
+
+      <!-- STEP 1: OPENTUNE / OUTERTUNE SPLIT MUSIC PLAYER -->
+      <section class="step-panel active" data-panel="0">
+        <div class="opentune-layout">
+          <!-- Left Main Panel: YT Music / OpenTune Browse, Login, Search & Offline Downloads -->
+          <div class="col-box opentune-left">
+            <div class="ot-topbar">
+              <div class="ot-brand">OPENTUNE <span>YT MUSIC</span></div>
+              <div class="ot-auth-row">
+                <span id="yt-account-status" class="ot-account-pill">Guest Mode</span>
+                <button id="yt-login-btn" class="fh-pill-btn" type="button">YT SIGN IN</button>
+              </div>
+            </div>
+
+            <div class="search-row">
+              <input id="lrc-search-input" type="text" placeholder="Search song, artist, or paste YouTube / YT Music link..." />
+              <button id="lrc-search-btn" class="fh-action-btn" type="button">SEARCH</button>
+            </div>
+
+            <div class="ot-subtabs">
+              <div class="quick-hits" id="quick-hits"></div>
+            </div>
+
+            <div id="lrc-status" class="status-note">Search any track, stream from YT Music, or save songs offline.</div>
+            <div id="lrc-results" class="results-list ot-results"></div>
+
+            <div class="ot-bottom-tools">
+              <div class="source-block flex-1">
+                <div class="search-row">
+                  <input id="stream-url-input" type="url" placeholder="Direct .mp3 stream or YouTube URL..." />
+                  <button id="stream-load-btn" class="fh-action-btn" type="button">LOAD</button>
+                </div>
+              </div>
+              <div class="font-inline">
+                <select id="menu-font-select" class="fh-select" title="Lyrics Font"></select>
+                <div id="font-live-preview" class="font-live-preview font-coolvetica hidden">Preview</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Stacked Column: Insert Music File -> Playlists -> Player + NEXT -->
+          <div class="opentune-right">
+            <div class="col-box">
+              <h3>Insert Music File</h3>
+              <div id="drop-zone" class="drop-zone">
+                <div class="drop-title">Drop <strong>.mp3 / .wav / .m4a</strong> or <strong>.lrc</strong></div>
+                <div class="drop-sub">Auto-matches LRCLIB lyrics or click to browse</div>
+                <input id="local-file-input" type="file" accept="audio/*,.lrc" multiple class="hidden" />
+              </div>
+              <div class="ot-offline-bar">
+                <button id="save-offline-btn" class="fh-pill-btn" type="button">SAVE CURRENT OFFLINE</button>
+                <span id="offline-count-badge" class="ot-count-badge">0 offline</span>
+              </div>
+              <div class="demo-list compact-demos" id="demo-list"></div>
+            </div>
+
+            <div class="col-box playlists-box">
+              <div class="pl-header">
+                <h3>Playlists</h3>
+                <button id="new-playlist-btn" class="ot-mini-btn" type="button">+ SAVE PLAYLIST</button>
+              </div>
+              <div id="playlists-list" class="results-list pl-list"></div>
+            </div>
+
+            <div class="ot-player-next-row">
+              <div class="menu-player-bar flex-1">
+                <button id="menu-play-btn" class="mp-icon-btn" type="button" title="Play / Pause">&#9654;</button>
+                <div class="menu-player-info">
+                  <div id="selected-song-banner" class="banner-title">Silver Pines (Midnight Cruise)</div>
+                  <div id="menu-player-status" class="banner-sub">Demo Synth &bull; 0:00 / 2:00</div>
+                </div>
+                <input id="menu-seek-bar" class="seek-slider" type="range" min="0" max="120" step="0.5" value="0" />
+                <input id="menu-vol-bar" class="mp-vol" type="range" min="0" max="1" step="0.05" value="0.78" title="Volume" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 2: 10 BIOMES (INCLUDING ALL-IN-ONE WORLD) -->
+      <section class="step-panel" data-panel="1">
+        <div class="cards-grid three-up" id="map-cards"></div>
+        <div id="map-loading-note" class="turntable-hint">Select any biome (including All-in-One World) to bake procedural terrain &amp; foliage live.</div>
+      </section>
+
+      <!-- STEP 3: ASPHALT-STYLE UNOBSTRUCTED 3D CAR SHOWROOM / GARAGE -->
+      <section class="step-panel showroom-panel" data-panel="2">
+        <div id="asphalt-spec-card" class="asphalt-spec-card">
+          <div class="asc-head">
+            <div>
+              <div id="showroom-car-class" class="scb-class">FORMULA 1</div>
+              <div id="showroom-car-name" class="scb-name">2026 Mercedes W17</div>
+              <div id="showroom-car-stats" class="scb-stats">322 KM/H &bull; Built-in Driver</div>
+            </div>
+          </div>
+          <div class="asc-bars">
+            <div class="asc-stat-row">
+              <span class="asc-lbl">ACCELERATION</span>
+              <div class="asc-bar-track"><div id="stat-accel-bar" class="asc-bar-fill" style="width:92%"></div></div>
+              <span id="stat-accel-val" class="asc-val">2.40 s</span>
+            </div>
+            <div class="asc-stat-row">
+              <span class="asc-lbl">TOP SPEED</span>
+              <div class="asc-bar-track"><div id="stat-speed-bar" class="asc-bar-fill" style="width:88%"></div></div>
+              <span id="stat-speed-val" class="asc-val">322 km/h</span>
+            </div>
+            <div class="asc-stat-row">
+              <span class="asc-lbl">HANDLING</span>
+              <div class="asc-bar-track"><div id="stat-handling-bar" class="asc-bar-fill" style="width:96%"></div></div>
+              <span id="stat-handling-val" class="asc-val">1.44 G</span>
+            </div>
+            <div class="asc-stat-row">
+              <span class="asc-lbl">NITRO / BOOST</span>
+              <div class="asc-bar-track"><div id="stat-nitro-bar" class="asc-bar-fill" style="width:85%"></div></div>
+              <span id="stat-nitro-val" class="asc-val">+36 km/h</span>
+            </div>
+          </div>
+          <div class="asc-footer-tools">
+            <div class="asc-class-filters" id="showroom-class-filters">
+              <button type="button" class="asc-class-btn selected" data-cls="ALL">ALL</button>
+              <button type="button" class="asc-class-btn" data-cls="F1">F1</button>
+              <button type="button" class="asc-class-btn" data-cls="HYPER">H</button>
+              <button type="button" class="asc-class-btn" data-cls="SUPER">S</button>
+              <button type="button" class="asc-class-btn" data-cls="GT">GT</button>
+            </div>
+            <div id="car-loading-note" class="scb-hint">Drag 3D view to orbit &bull; Scroll to zoom</div>
+          </div>
+        </div>
+
+        <button id="car-prev-arrow" class="asphalt-arrow left" type="button" aria-label="Previous Car">&#9664;</button>
+        <button id="car-next-arrow" class="asphalt-arrow right" type="button" aria-label="Next Car">&#9654;</button>
+
+        <div class="cards-grid cars-strip-horizontal" id="car-cards"></div>
+      </section>
+
+      <!-- STEP 4: GRAPHICS & PERFORMANCE -->
+      <section class="step-panel" data-panel="3" id="graphics-panel"></section>
+
+      <footer class="menu-footer">
+        <div class="controls-legend">
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Drive</span>
+          <span><kbd>Shift</kbd> Boost</span>
+          <span><kbd>Space</kbd> Drift</span>
+          <span><kbd>C</kbd> Camera</span>
+          <span><kbd>M</kbd> Menu</span>
+          <span><kbd>H</kbd> Hide HUD</span>
+        </div>
+        <div class="footer-nav">
+          <button id="prev-step-btn" class="fh-ghost-btn hidden" type="button">&larr; BACK</button>
+          <button id="next-step-btn" class="fh-primary-btn" type="button">NEXT &rarr;</button>
+          <button id="drive-btn" class="fh-primary-btn drive hidden" type="button">DRIVE NOW</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ==================== 3. SETTINGS & ABOUT MODAL (5 SECTIONS) ==================== -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-shell">
+      <header class="modal-header">
+        <div>
+          <div class="eyebrow">KUROBYTE STUDIOS &bull; SYSTEM</div>
+          <h2>SETTINGS &amp; INFO</h2>
+        </div>
+        <button id="settings-close-btn" class="fh-pill-btn" type="button">CLOSE</button>
+      </header>
+      <nav class="settings-tabs">
+        <button class="settings-tab active" data-stab="graphics" type="button">Graphics</button>
+        <button class="settings-tab" data-stab="sound" type="button">Sound &amp; Controls</button>
+        <button class="settings-tab" data-stab="yt" type="button">YT &amp; Offline Music</button>
+        <button class="settings-tab" data-stab="about" type="button">About</button>
+        <button class="settings-tab" data-stab="updates" type="button">Updates</button>
+      </nav>
+      <div id="settings-body" class="settings-body"></div>
+    </div>
+  </div>
+
+  <!-- Exit Game Browser Confirmation Modal -->
+  <div id="exit-modal" class="modal-backdrop hidden">
+    <div class="modal-shell small-modal asphalt-dialog">
+      <h2 class="asphalt-gold-title" style="margin:0 0 8px;">EXIT VELOCITY CHILL?</h2>
+      <p class="status-note" style="margin:0 0 18px; color:#e2ecf8;">In browser mode, you can close this tab or stay on the KuroByte Studios home screen.</p>
+      <div class="footer-nav" style="justify-content:center; gap:18px;">
+        <button id="exit-cancel-btn" class="asphalt-white-btn" type="button">NO</button>
+        <button id="exit-confirm-btn" class="asphalt-white-btn accent" type="button">YES</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. IN-GAME FORZA HORIZON HUD ==================== -->
+  <div id="hud" class="hud hidden">
+    <div class="hud-top">
+      <div class="mini-player" id="mini-player">
+        <button id="mp-play-btn" class="mp-icon-btn" type="button" title="Play / Pause Music &amp; Lyrics">&#9646;&#9646;</button>
+        <div class="mp-meta">
+          <div id="mp-title" class="mp-title">Silver Pines (Midnight Cruise)</div>
+          <div id="mp-sub" class="mp-sub">Demo &bull; 0:00 &bull; Offset 0.0s</div>
+        </div>
+        <input id="mp-seek" class="seek-slider compact" type="range" min="0" max="120" step="0.5" value="0" title="Seek Track" />
+        <div class="mp-controls">
+          <button id="mp-nudge-back" class="mp-nudge" type="button" title="Lyrics -0.5s">-0.5s</button>
+          <button id="mp-nudge-fwd" class="mp-nudge" type="button" title="Lyrics +0.5s">+0.5s</button>
+          <select id="hud-font-select" class="fh-select compact" title="Lyrics Font"></select>
+          <input id="mp-vol" class="mp-vol" type="range" min="0" max="1" step="0.05" value="0.78" title="Music Volume" />
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="hud-fg-btn" class="fh-pill-btn fg-on" type="button" title="Cycle Frame Generation Mode">FG: AUTO</button>
+        <button id="hud-cam-btn" class="fh-pill-btn" type="button" title="Switch Camera (C)">SMOOTH CHASE</button>
+        <button id="hud-menu-btn" class="fh-pill-btn" type="button" title="Menu (M)">MENU (M)</button>
+        <button id="hud-hide-btn" class="fh-pill-btn" type="button" title="Toggle HUD (H)">HIDE (H)</button>
+      </div>
+    </div>
+
+    <div id="lyrics-stage" class="lyrics-stage">
+      <div id="lyric-line" class="lyric-line font-coolvetica"></div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="hud-bottom-left">
+        <div class="fps-pill" id="hud-fps-pill">60 FPS &bull; FG AUTO</div>
+        <div class="hint-chip" id="hint-chip">
+          WASD: Drive &bull; Shift: Boost &bull; Space: Drift &bull; C: Cam &bull; R: Reset &bull; M: Menu
+        </div>
+      </div>
+
+      <div class="forza-tach" id="forza-tach">
+        <svg viewBox="0 0 220 220" class="tach-svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="rpmGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#00e5ff" />
+              <stop offset="68%" stop-color="#ffffff" />
+              <stop offset="86%" stop-color="#ff2c55" />
+              <stop offset="100%" stop-color="#ff1a3c" />
+            </linearGradient>
+          </defs>
+          <circle cx="110" cy="110" r="88" class="tach-bg-arc" stroke-dasharray="369 553" transform="rotate(150 110 110)" />
+          <circle cx="110" cy="110" r="88" class="tach-redline-arc" stroke-dasharray="72 553" transform="rotate(342 110 110)" />
+          <circle id="tach-rpm-arc" cx="110" cy="110" r="88" class="tach-rpm-arc" stroke="url(#rpmGrad)" stroke-dasharray="0 553" transform="rotate(150 110 110)" />
+          <g id="tach-needle" transform="rotate(-120 110 110)">
+            <line x1="110" y1="36" x2="110" y2="18" class="tach-needle-line" />
+          </g>
+        </svg>
+
+        <div class="tach-readout">
+          <div class="tach-rpm-label" id="rpm-val">1050 RPM</div>
+          <div class="tach-speed" id="speed-val">0</div>
+          <div class="tach-unit-row">
+            <span class="tach-unit">KM/H</span>
+            <span class="tach-gear" id="gear-val">N</span>
+          </div>
+          <div class="boost-track">
+            <div class="boost-fill" id="boost-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 5. MULTI-TOUCH ON-SCREEN RACING CONTROLS ==================== -->
+  <div id="touch-controls" class="touch-controls hidden">
+    <!-- Bottom-Left: Dark bevelled cyan-rimmed Left & Right chevron steering buttons -->
+    <div class="touch-steer-pair">
+      <button id="touch-left" class="touch-steer-btn" type="button" aria-label="Steer Left">
+        <svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true">
+          <path d="M31 9 L14 24 L31 39 L26 24 Z" fill="#e6eef7" />
+        </svg>
+      </button>
+      <button id="touch-right" class="touch-steer-btn" type="button" aria-label="Steer Right">
+        <svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true">
+          <path d="M17 9 L34 24 L17 39 L22 24 Z" fill="#e6eef7" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Bottom-Right: Sculpted cyan-outlined Brake/Reverse (S), Drift (SPACE) & tall Gas Pedal (W) -->
+    <div class="touch-pedals-row">
+      <button id="touch-drift" class="touch-pedal-drift" type="button" aria-label="Handbrake Drift">
+        <span>DRIFT</span>
+      </button>
+      <button id="touch-brake" class="touch-pedal-svg brake" type="button" aria-label="Brake or Reverse">
+        <svg viewBox="0 0 64 78" width="54" height="66" aria-hidden="true">
+          <rect x="4" y="4" width="56" height="70" rx="14" fill="rgba(16,24,34,0.65)" stroke="#11d4eb" stroke-width="2.4" />
+          <rect x="8.5" y="8.5" width="47" height="61" rx="10" fill="none" stroke="#11d4eb" stroke-width="1.3" opacity="0.85" />
+          <line x1="16" y1="22" x2="48" y2="22" stroke="#11d4eb" stroke-width="2.2" stroke-linecap="round" />
+          <line x1="15" y1="30" x2="49" y2="30" stroke="#11d4eb" stroke-width="2.2" stroke-linecap="round" />
+          <line x1="15" y1="38" x2="49" y2="38" stroke="#11d4eb" stroke-width="2.2" stroke-linecap="round" />
+          <line x1="15" y1="46" x2="49" y2="46" stroke="#11d4eb" stroke-width="2.2" stroke-linecap="round" />
+          <line x1="16" y1="54" x2="48" y2="54" stroke="#11d4eb" stroke-width="2.2" stroke-linecap="round" />
+        </svg>
+      </button>
+      <button id="touch-gas" class="touch-pedal-svg gas" type="button" aria-label="Accelerate">
+        <svg viewBox="0 0 72 94" width="60" height="78" aria-hidden="true">
+          <path d="M16 5 H58 C65 5 68 10 68 18 V50 C68 62 60 72 44 82 C28 91 12 91 8 83 C4 76 6 62 6 44 V18 C6 10 9 5 16 5 Z" fill="rgba(16,24,34,0.65)" stroke="#11d4eb" stroke-width="2.4" />
+          <path d="M18 10 H55 C61 10 63 14 63 20 V49 C63 59 56 68 42 77 C28 85 15 85 12 79 C9 73 11 60 11 44 V20 C11 14 13 10 18 10 Z" fill="none" stroke="#11d4eb" stroke-width="1.3" opacity="0.85" />
+          <line x1="20" y1="20" x2="20" y2="68" stroke="#11d4eb" stroke-width="2.1" stroke-linecap="round" />
+          <line x1="29" y1="18" x2="29" y2="68" stroke="#11d4eb" stroke-width="2.1" stroke-linecap="round" />
+          <line x1="38" y1="18" x2="38" y2="64" stroke="#11d4eb" stroke-width="2.1" stroke-linecap="round" />
+          <line x1="47" y1="18" x2="47" y2="58" stroke="#11d4eb" stroke-width="2.1" stroke-linecap="round" />
+          <line x1="55" y1="20" x2="55" y2="50" stroke="#11d4eb" stroke-width="2.1" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 6. SONG LOADING PROGRESS POPUP ==================== -->
+  <div id="song-loading-popup" class="song-loading-popup hidden" role="status" aria-live="polite">
+    <div class="slp-header">
+      <div class="slp-meta">
+        <div id="slp-title" class="slp-title">Loading track...</div>
+        <div id="slp-phase" class="slp-phase">Connecting audio stream...</div>
+      </div>
+      <div id="slp-pct" class="slp-pct">0%</div>
+    </div>
+    <div class="slp-bar-track">
+      <div id="slp-bar-fill" class="slp-bar-fill"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
