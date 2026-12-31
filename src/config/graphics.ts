@@ -26,7 +26,7 @@ export interface GraphicsSettings {
   updateCheckUrl: string;
 }
 
-export const APP_VERSION = '1.0.2';
+export const APP_VERSION = '1.0.3';
 
 export const GRAPHICS_PRESETS: Record<
   Exclude<GraphicsPreset, 'custom'>,

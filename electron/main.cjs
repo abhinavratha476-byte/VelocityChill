@@ -2,7 +2,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { app, BrowserWindow, shell } = require('electron');
-const { searchYouTubeAudio, proxyAudioStream, fetchSyncedLyrics } = require('./musicSearch.cjs');
+const { searchYouTubeAudio, resolveAudioStream, proxyAudioStream, fetchSyncedLyrics, fetchYouTubeOembed } = require('./musicSearch.cjs');
 
 // Ensure WebGL2 GPU acceleration and instant music playback without autoplay lockouts
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
@@ -60,12 +60,41 @@ function createLoopbackServer(distDir) {
 
         if (parsed.pathname === '/api/music/stream') {
           const vid = (parsed.searchParams.get('v') || '').trim();
+          const title = (parsed.searchParams.get('title') || '').trim();
+          const artist = (parsed.searchParams.get('artist') || '').trim();
+          const q = (parsed.searchParams.get('q') || '').trim();
+          const dur = Number(parsed.searchParams.get('dur') || '0') || 0;
           if (!/^[a-zA-Z0-9_-]{11}$/.test(vid)) {
             res.statusCode = 400;
             res.end('Invalid videoId');
             return;
           }
-          await proxyAudioStream(vid, req, res);
+          await proxyAudioStream(vid, req, res, { title, artist, fallbackQuery: q, targetDurSec: dur });
+          return;
+        }
+
+        if (parsed.pathname === '/api/music/meta') {
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          const vid = (parsed.searchParams.get('v') || '').trim();
+          if (!/^[a-zA-Z0-9_-]{11}$/.test(vid)) {
+            res.statusCode = 400;
+            res.end(JSON.stringify({ error: 'Invalid videoId' }));
+            return;
+          }
+          const oem = await fetchYouTubeOembed(vid);
+          if (oem) {
+            res.statusCode = 200;
+            res.end(JSON.stringify({ videoId: vid, title: oem.title, artist: oem.author, durationSec: 200 }));
+            return;
+          }
+          const entry = await resolveAudioStream(vid);
+          if (!entry) {
+            res.statusCode = 404;
+            res.end(JSON.stringify({ error: 'Track unavailable' }));
+            return;
+          }
+          res.statusCode = 200;
+          res.end(JSON.stringify({ videoId: entry.videoId, title: entry.title || '', artist: entry.author || '', durationSec: entry.durationSec || 200 }));
           return;
         }
 

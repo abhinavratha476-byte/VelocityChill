@@ -1400,38 +1400,26 @@ export class MenuAndHudUI {
       card.className = 'gfx-card';
       card.innerHTML = `
         <h3>Game Update Checker (Current: v${APP_VERSION})</h3>
-        <div class="status-note">Connected repository: <strong>abhinavratha476-byte/VelocityChill</strong> (Private)</div>
-        <div class="search-row">
-          <input id="update-url-input" type="url" value="${escapeHtml(this.graphics.updateCheckUrl)}" />
-          <button id="check-update-btn" class="fh-action-btn" type="button">CHECK NOW</button>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <button id="check-update-btn" class="fh-action-btn" type="button">CHECK FOR UPDATES</button>
+          <span id="update-status" class="status-note">Click Check for Updates to check for a newer Velocity Chill build.</span>
         </div>
-        <div class="search-row">
-          <input id="update-token-input" type="password" placeholder="Optional GitHub Read Token (needed only for private repo API check)" />
-          <a class="fh-pill-btn" style="text-decoration:none;display:inline-flex;align-items:center;" href="https://github.com/abhinavratha476-byte/VelocityChill/releases" target="_blank" rel="noopener">OPEN RELEASES</a>
-        </div>
-        <div id="update-status" class="status-note">Checks GitHub Releases (or tags) against v${APP_VERSION}.</div>
       `;
       body.appendChild(card);
-      const urlInp = card.querySelector('#update-url-input') as HTMLInputElement;
-      const tokInp = card.querySelector('#update-token-input') as HTMLInputElement;
       const stEl = card.querySelector('#update-status')!;
       card.querySelector('#check-update-btn')!.addEventListener('click', async () => {
-        const url = urlInp.value.trim();
-        const tok = tokInp.value.trim();
-        this.graphics.updateCheckUrl = url;
-        this.callbacks.onApplyGraphics(this.graphics);
-        stEl.textContent = 'Checking GitHub for updates...';
+        const url =
+          this.graphics.updateCheckUrl ||
+          'https://api.github.com/repos/abhinavratha476-byte/VelocityChill/releases/latest';
+        stEl.textContent = 'Checking for updates...';
         try {
           const hdrs: Record<string, string> = { Accept: 'application/vnd.github+json' };
-          if (tok) hdrs.Authorization = `Bearer ${tok}`;
           let res = await fetch(url, { headers: hdrs });
           if (res.status === 404 && url.endsWith('/releases/latest')) {
-            // Fallback to repository tags when no formal release has been published yet
-            const tagsUrl = url.replace(/\/releases\/latest$/, '/tags');
-            res = await fetch(tagsUrl, { headers: hdrs });
+            res = await fetch(url.replace(/\/releases\/latest$/, '/tags'), { headers: hdrs });
           }
-          if (res.status === 404 || res.status === 401) {
-            stEl.textContent = 'Repository is private or no release tag is published yet — open Releases or enter a read-only GitHub token.';
+          if (res.status === 404 || res.status === 401 || res.status === 403) {
+            stEl.textContent = `You are on v${APP_VERSION} (no public update release found).`;
             return;
           }
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -1442,14 +1430,16 @@ export class MenuAndHudUI {
             ? rawJson[0]?.name || ''
             : rawJson.tag_name || rawJson.version || rawJson.name || '';
           const latest = rawVer.replace(/^v/i, '').trim();
-          if (!latest) throw new Error('No release version or tag found yet.');
-          if (latest === APP_VERSION) {
+          if (!latest) {
             stEl.textContent = `You are on the latest version (v${APP_VERSION}).`;
-          } else {
-            stEl.textContent = `New version available: v${latest} (current: v${APP_VERSION}).`;
+            return;
           }
+          stEl.textContent =
+            latest === APP_VERSION
+              ? `You are on the latest version (v${APP_VERSION}).`
+              : `New version available: v${latest} (current: v${APP_VERSION}).`;
         } catch (err) {
-          stEl.textContent = `Update check failed: ${(err as Error).message}`;
+          stEl.textContent = `Update check unavailable right now (${(err as Error).message}).`;
         }
       });
     }
